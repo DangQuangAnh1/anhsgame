@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Game - Game Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/games_menu.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home_button.css') }}">
+</head>
+<body>
+    <a href="/" class="home-button" title="Về trang chủ">
+        <i class="fas fa-home"></i>
+    </a>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-gamepad"></i>
+                Game Center
+            </div>
+            <a href="/" class="back-btn">
+                <i class="fas fa-home"></i> Trang chủ
+            </a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h1 class="page-title">🎮 Chọn Game</h1>
+        <p class="page-subtitle">Chọn game bạn muốn chơi</p>
+        
+        <div class="games-grid">
+            <div class="game-card" onclick="window.location.href='/game/pet'">
+                <div class="game-icon">🐾</div>
+                <h2 class="game-title">Game Nuôi Thú</h2>
+                <p class="game-description">Chăm sóc thú cưng của bạn với nhiều tính năng thú vị</p>
+                <div class="game-features">
+                    <span class="feature-tag">Đơn người chơi</span>
+                    <span class="feature-tag">Chăm sóc</span>
+                    <span class="feature-tag">Nhiều tính năng</span>
+                </div>
+                <button class="play-btn">
+                    <i class="fas fa-play"></i> Chơi ngay
+                </button>
+            </div>
+            
+            <div class="game-card" onclick="window.location.href='/game/chess/room'">
+                <div class="game-icon">♟️</div>
+                <h2 class="game-title">Cờ Tướng Online</h2>
+                <p class="game-description">Chơi cờ tướng với bạn bè qua WiFi - 2 người chơi từ 2 máy khác nhau</p>
+                <div class="game-features">
+                    <span class="feature-tag">Online</span>
+                    <span class="feature-tag">2 người chơi</span>
+                    <span class="feature-tag">Real-time</span>
+                </div>
+                <button class="play-btn">
+                    <i class="fas fa-play"></i> Chơi ngay
+                </button>
+            </div>
+            
+            <div class="game-card" onclick="window.location.href='/game/chess'">
+                <div class="game-icon">🎮</div>
+                <h2 class="game-title">Cờ Tướng Local</h2>
+                <p class="game-description">Chơi cờ tướng trên cùng 1 máy</p>
+                <div class="game-features">
+                    <span class="feature-tag">Local</span>
+                    <span class="feature-tag">2 người chơi</span>
+                    <span class="feature-tag">Cùng máy</span>
+                </div>
+                <button class="play-btn">
+                    <i class="fas fa-play"></i> Chơi ngay
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/games_menu.js') }}"></script>
+</body>
+</html>

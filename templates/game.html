@@ -18,6 +18,8 @@
             padding: 20px;
         }
         
+        @import url("{{ url_for('static', filename='css/home_button.css') }}");
+        
         .container {
             max-width: 900px;
             margin: 0 auto;
@@ -297,6 +299,56 @@
             text-decoration: underline;
         }
         
+        .equipment-stats {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .inventory-item {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .inventory-item:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .boss-container {
+            margin-bottom: 20px;
+        }
+        
+        .combat-log {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .combat-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .equipment-slot {
+            transition: all 0.3s;
+        }
+        
+        .equipment-slot:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
         .pet-status {
             font-size: 1.2em;
             color: #666;
@@ -492,6 +544,8 @@
             <div class="tabs">
                 <button class="tab-btn active" onclick="switchTab('main')">🏠 Trang chủ</button>
                 <button class="tab-btn" onclick="switchTab('shop')">🛒 Cửa hàng</button>
+                <button class="tab-btn" onclick="switchTab('equipment')">⚔️ Trang bị</button>
+                <button class="tab-btn" onclick="switchTab('combat')">⚔️ Đánh Boss</button>
                 <button class="tab-btn" onclick="switchTab('achievements')">🏆 Thành tích</button>
                 <button class="tab-btn" onclick="switchTab('games')">🎮 Mini Games</button>
                 <button class="tab-btn" onclick="switchTab('history')">📜 Lịch sử</button>
@@ -503,6 +557,10 @@
                     <div class="pet-name" id="petNameDisplay"></div>
                     <div class="pet-avatar" id="petAvatar" onclick="petClick()">🐱</div>
                     <div class="pet-status" id="petStatus">Thú cưng đang chờ bạn chăm sóc!</div>
+                    <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.5); border-radius: 10px;">
+                        <div style="font-weight: bold; margin-bottom: 10px; color: #667eea;">📈 Lộ trình tiến hóa:</div>
+                        <div id="evolutionPath" style="font-size: 0.9em; line-height: 1.8;"></div>
+                    </div>
                 </div>
                 
                 <div class="stats">
@@ -564,6 +622,43 @@
                 <div class="shop-grid" id="shopGrid"></div>
             </div>
             
+            <!-- Tab Trang bị -->
+            <div id="tab-equipment" class="tab-content">
+                <h2 style="text-align: center; margin-bottom: 20px;">⚔️ Trang bị</h2>
+                <div class="equipment-stats" style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h3>📊 Chỉ số hiện tại:</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                        <div><strong>Tấn công:</strong> <span id="attackStat">0</span></div>
+                        <div><strong>Phòng thủ:</strong> <span id="defenseStat">0</span></div>
+                        <div><strong>HP:</strong> <span id="hpStat">100</span></div>
+                        <div><strong>Sức mạnh:</strong> <span id="powerStat">0</span></div>
+                    </div>
+                </div>
+                <div class="equipment-slots" id="equipmentSlots"></div>
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">🎒 Kho đồ</h3>
+                <div class="inventory-grid" id="inventoryGrid"></div>
+            </div>
+            
+            <!-- Tab Đánh Boss -->
+            <div id="tab-combat" class="tab-content">
+                <h2 style="text-align: center; margin-bottom: 20px;">⚔️ Đánh Boss</h2>
+                <div id="bossArea" style="text-align: center;">
+                    <div id="currentBoss" class="boss-container"></div>
+                    <div id="combatLog" class="combat-log"></div>
+                    <div class="combat-actions" style="margin-top: 20px;">
+                        <button class="action-btn" onclick="attackBoss()" id="attackBtn" style="background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);">
+                            ⚔️ Tấn công
+                        </button>
+                        <button class="action-btn" onclick="healPet()" id="healBtn" style="background: linear-gradient(135deg, #06FFA5 0%, #00D4FF 100%);">
+                            💚 Hồi máu
+                        </button>
+                        <button class="action-btn" onclick="nextBoss()" id="nextBossBtn" style="background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);">
+                            🔄 Boss tiếp theo
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
             <!-- Tab Thành tích -->
             <div id="tab-achievements" class="tab-content">
                 <h2 style="text-align: center; margin-bottom: 20px;">🏆 Thành tích</h2>
@@ -601,6 +696,41 @@
         let clickGameActive = false;
         let clickCount = 0;
         
+        // Evolution stages - các giai đoạn tiến hóa
+        const evolutionStages = {
+            1: { emoji: '🐱', name: 'Mèo con', color: '#ffd700' },
+            5: { emoji: '🐯', name: 'Hổ con', color: '#ff6b6b' },
+            10: { emoji: '🦁', name: 'Sư tử', color: '#4ecdc4' },
+            15: { emoji: '🐉', name: 'Rồng', color: '#667eea' },
+            20: { emoji: '👹', name: 'Quỷ', color: '#f5576c' },
+            25: { emoji: '🤖', name: 'Robot', color: '#8338ec' },
+            30: { emoji: '👑', name: 'Vua', color: '#ffd700' }
+        };
+        
+        // Equipment items
+        const equipmentItems = [
+            { id: 'sword1', name: 'Kiếm gỗ', icon: '🗡️', type: 'weapon', attack: 5, price: 50, level: 1 },
+            { id: 'sword2', name: 'Kiếm sắt', icon: '⚔️', type: 'weapon', attack: 15, price: 150, level: 5 },
+            { id: 'sword3', name: 'Kiếm vàng', icon: '🔱', type: 'weapon', attack: 30, price: 300, level: 10 },
+            { id: 'sword4', name: 'Kiếm kim cương', icon: '💎', type: 'weapon', attack: 50, price: 500, level: 15 },
+            { id: 'armor1', name: 'Áo giáp da', icon: '🛡️', type: 'armor', defense: 5, price: 50, level: 1 },
+            { id: 'armor2', name: 'Áo giáp sắt', icon: '🛡️', type: 'armor', defense: 15, price: 150, level: 5 },
+            { id: 'armor3', name: 'Áo giáp vàng', icon: '🛡️', type: 'armor', defense: 30, price: 300, level: 10 },
+            { id: 'armor4', name: 'Áo giáp kim cương', icon: '🛡️', type: 'armor', defense: 50, price: 500, level: 15 },
+            { id: 'helmet1', name: 'Mũ da', icon: '⛑️', type: 'helmet', defense: 3, hp: 20, price: 40, level: 1 },
+            { id: 'helmet2', name: 'Mũ sắt', icon: '⛑️', type: 'helmet', defense: 10, hp: 50, price: 120, level: 5 },
+            { id: 'helmet3', name: 'Mũ vàng', icon: '👑', type: 'helmet', defense: 20, hp: 100, price: 250, level: 10 }
+        ];
+        
+        // Bosses
+        const bosses = [
+            { id: 1, name: 'Goblin', emoji: '👺', hp: 50, maxHp: 50, attack: 5, defense: 2, gold: 30, exp: 20, level: 1 },
+            { id: 2, name: 'Orc', emoji: '👹', hp: 100, maxHp: 100, attack: 10, defense: 5, gold: 60, exp: 40, level: 5 },
+            { id: 3, name: 'Dragon', emoji: '🐉', hp: 200, maxHp: 200, attack: 20, defense: 10, gold: 150, exp: 100, level: 10 },
+            { id: 4, name: 'Demon', emoji: '😈', hp: 300, maxHp: 300, attack: 30, defense: 15, gold: 250, exp: 200, level: 15 },
+            { id: 5, name: 'Dark Lord', emoji: '👑', hp: 500, maxHp: 500, attack: 50, defense: 25, gold: 500, exp: 500, level: 20 }
+        ];
+        
         const shopItems = [
             { id: 'food1', name: 'Thức ăn thường', icon: '🍞', price: 10, effect: 'hunger', value: 20 },
             { id: 'food2', name: 'Thức ăn ngon', icon: '🍖', price: 30, effect: 'hunger', value: 40 },
@@ -609,7 +739,9 @@
             { id: 'toy2', name: 'Xương gặm', icon: '🦴', price: 40, effect: 'happiness', value: 50 },
             { id: 'toy3', name: 'Đồ chơi cao cấp', icon: '🎾', price: 60, effect: 'happiness', value: 70 },
             { id: 'energy1', name: 'Nước uống', icon: '💧', price: 15, effect: 'energy', value: 25 },
-            { id: 'energy2', name: 'Vitamin', icon: '💊', price: 35, effect: 'energy', value: 45 }
+            { id: 'energy2', name: 'Vitamin', icon: '💊', price: 35, effect: 'energy', value: 45 },
+            { id: 'potion1', name: 'Thuốc hồi máu nhỏ', icon: '🧪', price: 30, effect: 'hp', value: 30, consumable: true },
+            { id: 'potion2', name: 'Thuốc hồi máu lớn', icon: '⚗️', price: 60, effect: 'hp', value: 60, consumable: true }
         ];
         
         const achievements = [
@@ -635,6 +767,15 @@
                 if (!pet.unlockedAchievements) pet.unlockedAchievements = [];
                 if (!pet.history) pet.history = [];
                 if (!pet.type) pet.type = '🐱';
+                if (!pet.evolutionStage) pet.evolutionStage = 1;
+                if (!pet.hp) pet.hp = 100;
+                if (!pet.maxHp) pet.maxHp = 100;
+                if (!pet.attack) pet.attack = 0;
+                if (!pet.defense) pet.defense = 0;
+                if (!pet.equipment) pet.equipment = { weapon: null, armor: null, helmet: null };
+                if (!pet.inventory) pet.inventory = [];
+                if (!pet.currentBoss) pet.currentBoss = null;
+                if (!pet.defeatedBosses) pet.defeatedBosses = [];
                 startGame();
             }
         }
@@ -659,18 +800,27 @@
             pet = {
                 name: name,
                 type: selectedPetType,
+                evolutionStage: 1,
                 hunger: 100,
                 happiness: 100,
                 energy: 100,
+                hp: 100,
+                maxHp: 100,
                 level: 1,
                 experience: 0,
                 gold: 100,
+                attack: 0,
+                defense: 0,
                 totalFeeds: 0,
                 totalPlays: 0,
                 happinessStreak: 0,
                 ownedItems: [],
+                equipment: { weapon: null, armor: null, helmet: null },
+                inventory: [],
                 unlockedAchievements: [],
-                history: []
+                history: [],
+                currentBoss: null,
+                defeatedBosses: []
             };
             
             addHistory(`Thú cưng ${name} đã được tạo!`);
@@ -684,6 +834,8 @@
             document.getElementById('gameSection').style.display = 'block';
             updateDisplay();
             initShop();
+            initEquipment();
+            initCombat();
             initAchievements();
             updateHistory();
             
@@ -818,16 +970,53 @@
             savePet();
         }
         
-        // Kiểm tra level up
+        // Kiểm tra level up và evolution
         function checkLevelUp() {
             const expNeeded = pet.level * 50;
             if (pet.experience >= expNeeded) {
                 pet.level++;
                 pet.experience = 0;
                 pet.gold += pet.level * 10;
+                pet.maxHp += 10;
+                pet.hp = pet.maxHp; // Hồi đầy máu khi lên cấp
+                
+                // Kiểm tra evolution
+                checkEvolution();
+                
                 addHistory(`🎉 Thú cưng đã lên cấp ${pet.level}!`);
                 showMessage(`🎉 Thú cưng đã lên cấp ${pet.level}! +${pet.level * 10} vàng`, 'success');
             }
+        }
+        
+        // Kiểm tra và thực hiện evolution
+        function checkEvolution() {
+            let newStage = pet.evolutionStage;
+            for (const [level, stage] of Object.entries(evolutionStages).reverse()) {
+                if (pet.level >= parseInt(level) && pet.evolutionStage < parseInt(level)) {
+                    newStage = parseInt(level);
+                    break;
+                }
+            }
+            
+            if (newStage > pet.evolutionStage) {
+                pet.evolutionStage = newStage;
+                const stage = evolutionStages[newStage];
+                addHistory(`✨✨✨ ${pet.name} đã TIẾN HÓA thành ${stage.name}! ✨✨✨`);
+                showMessage(`✨✨✨ ${pet.name} đã TIẾN HÓA thành ${stage.name}! ✨✨✨`, 'success');
+                updateDisplay();
+            }
+        }
+        
+        // Lấy emoji hiện tại dựa trên evolution stage
+        function getCurrentEmoji() {
+            let currentEmoji = evolutionStages[1].emoji;
+            for (const [level, stage] of Object.entries(evolutionStages).reverse()) {
+                if (pet.evolutionStage >= parseInt(level)) {
+                    currentEmoji = stage.emoji;
+                    break;
+                }
+            }
+            return currentEmoji;
         }
         
         // Kiểm tra trạng thái thú cưng
@@ -853,15 +1042,94 @@
             }
         }
         
+        // Tính toán stats từ equipment
+        function calculateStats() {
+            let attack = 0;
+            let defense = 0;
+            let hpBonus = 0;
+            
+            if (pet.equipment.weapon) {
+                const weapon = equipmentItems.find(e => e.id === pet.equipment.weapon);
+                if (weapon) attack += weapon.attack || 0;
+            }
+            if (pet.equipment.armor) {
+                const armor = equipmentItems.find(e => e.id === pet.equipment.armor);
+                if (armor) defense += armor.defense || 0;
+            }
+            if (pet.equipment.helmet) {
+                const helmet = equipmentItems.find(e => e.id === pet.equipment.helmet);
+                if (helmet) {
+                    defense += helmet.defense || 0;
+                    hpBonus += helmet.hp || 0;
+                }
+            }
+            
+            pet.attack = attack;
+            pet.defense = defense;
+            pet.maxHp = 100 + (pet.level - 1) * 10 + hpBonus;
+            if (pet.hp > pet.maxHp) pet.hp = pet.maxHp;
+        }
+        
+        // Cập nhật evolution path
+        function updateEvolutionPath() {
+            const pathDiv = document.getElementById('evolutionPath');
+            if (!pathDiv) return;
+            
+            let pathHTML = '';
+            const stages = Object.entries(evolutionStages).sort((a, b) => parseInt(a[0]) - parseInt(b[0]));
+            
+            stages.forEach(([level, stage], index) => {
+                const levelNum = parseInt(level);
+                const isCurrent = pet.evolutionStage === levelNum;
+                const isReached = pet.level >= levelNum;
+                const isNext = !isReached && index === stages.findIndex(([l]) => parseInt(l) > pet.level);
+                
+                let status = '';
+                let style = '';
+                if (isCurrent) {
+                    status = ' ⭐ (Hiện tại)';
+                    style = 'color: ' + stage.color + '; font-weight: bold;';
+                } else if (isReached) {
+                    status = ' ✅ (Đã đạt)';
+                    style = 'color: #4caf50;';
+                } else if (isNext) {
+                    status = ' 🔜 (Tiếp theo)';
+                    style = 'color: #ff9800;';
+                } else {
+                    style = 'color: #999;';
+                }
+                
+                pathHTML += `<div style="${style}">Cấp ${level}: ${stage.emoji} ${stage.name}${status}</div>`;
+            });
+            
+            pathDiv.innerHTML = pathHTML;
+        }
+        
         // Cập nhật hiển thị
         function updateDisplay() {
             if (!pet) return;
             
-            document.getElementById('petNameDisplay').textContent = `${pet.name} - Cấp ${pet.level}`;
-            document.getElementById('petAvatar').textContent = pet.type;
+            calculateStats();
+            
+            const currentEmoji = getCurrentEmoji();
+            const stage = evolutionStages[pet.evolutionStage] || evolutionStages[1];
+            
+            document.getElementById('petNameDisplay').innerHTML = `${pet.name} - Cấp ${pet.level} <span style="color: ${stage.color};">${stage.name}</span>`;
+            document.getElementById('petAvatar').textContent = currentEmoji;
+            document.getElementById('petAvatar').style.fontSize = '120px';
             document.getElementById('goldAmount').textContent = pet.gold;
             document.getElementById('levelDisplay').textContent = pet.level;
             document.getElementById('xpDisplay').textContent = pet.experience;
+            
+            updateEvolutionPath();
+            
+            // Cập nhật equipment stats
+            if (document.getElementById('attackStat')) {
+                document.getElementById('attackStat').textContent = pet.attack;
+                document.getElementById('defenseStat').textContent = pet.defense;
+                document.getElementById('hpStat').textContent = `${pet.hp}/${pet.maxHp}`;
+                document.getElementById('powerStat').textContent = pet.attack + pet.defense + pet.level;
+            }
             
             document.getElementById('hungerValue').textContent = pet.hunger;
             document.getElementById('hungerBar').style.width = pet.hunger + '%';
@@ -945,16 +1213,27 @@
             const shopGrid = document.getElementById('shopGrid');
             shopGrid.innerHTML = '';
             
-            shopItems.forEach(item => {
-                const owned = pet.ownedItems.includes(item.id);
+            // Thêm equipment vào shop
+            const allShopItems = [...shopItems, ...equipmentItems];
+            
+            allShopItems.forEach(item => {
+                const owned = item.consumable ? false : (pet.ownedItems.includes(item.id) || pet.inventory.includes(item.id));
+                const canAfford = pet.gold >= item.price;
+                const canUse = !item.level || pet.level >= item.level;
+                
                 const div = document.createElement('div');
-                div.className = `shop-item ${owned ? 'owned' : ''}`;
+                div.className = `shop-item ${owned ? 'owned' : ''} ${!canAfford ? 'disabled' : ''}`;
+                div.style.opacity = (!canAfford || !canUse) ? '0.6' : '1';
                 div.innerHTML = `
                     <div class="shop-item-icon">${item.icon}</div>
                     <div class="shop-item-name">${item.name}</div>
-                    <div class="shop-item-price">${owned ? 'Đã mua' : item.price + '💰'}</div>
+                    <div class="shop-item-price">${owned ? 'Đã có' : item.price + '💰'}</div>
+                    ${item.level ? `<div style="font-size: 0.8em; color: #666;">Cấp ${item.level}</div>` : ''}
+                    ${item.attack ? `<div style="font-size: 0.8em; color: #f5576c;">⚔️ +${item.attack}</div>` : ''}
+                    ${item.defense ? `<div style="font-size: 0.8em; color: #667eea;">🛡️ +${item.defense}</div>` : ''}
+                    ${item.hp ? `<div style="font-size: 0.8em; color: #06FFA5;">❤️ +${item.hp}</div>` : ''}
                 `;
-                if (!owned) {
+                if (!owned && canAfford && canUse) {
                     div.onclick = () => buyItem(item);
                 }
                 shopGrid.appendChild(div);
@@ -968,16 +1247,40 @@
                 return;
             }
             
+            if (item.level && pet.level < item.level) {
+                showMessage(`Cần cấp ${item.level} để mua!`, 'error');
+                return;
+            }
+            
             pet.gold -= item.price;
-            pet.ownedItems.push(item.id);
             
-            // Sử dụng item ngay
-            pet[item.effect] = Math.min(100, pet[item.effect] + item.value);
-            pet.experience += 5;
+            // Nếu là equipment, thêm vào inventory
+            if (equipmentItems.find(e => e.id === item.id)) {
+                pet.inventory.push(item.id);
+                addHistory(`Đã mua ${item.name}! ${item.icon} (Đã thêm vào kho đồ)`);
+                showMessage(`Đã mua ${item.name}! Kiểm tra tab Trang bị để trang bị.`, 'success');
+            } else if (item.consumable) {
+                // Consumable items
+                if (item.effect === 'hp') {
+                    pet.hp = Math.min(pet.maxHp, pet.hp + item.value);
+                    addHistory(`Đã sử dụng ${item.name}! +${item.value} HP`);
+                    showMessage(`Đã sử dụng ${item.name}! +${item.value} HP`, 'success');
+                } else {
+                    pet[item.effect] = Math.min(100, pet[item.effect] + item.value);
+                    addHistory(`Đã sử dụng ${item.name}! ${item.icon}`);
+                    showMessage(`Đã sử dụng ${item.name}!`, 'success');
+                }
+            } else {
+                // Regular items
+                pet.ownedItems.push(item.id);
+                pet[item.effect] = Math.min(100, pet[item.effect] + item.value);
+                pet.experience += 5;
+                addHistory(`Đã mua ${item.name}! ${item.icon}`);
+                showMessage(`Đã mua và sử dụng ${item.name}!`, 'success');
+            }
             
-            addHistory(`Đã mua ${item.name}! ${item.icon}`);
-            showMessage(`Đã mua và sử dụng ${item.name}!`, 'success');
             initShop();
+            updateInventory();
             updateDisplay();
             savePet();
         }
@@ -1089,5 +1392,9 @@
             }
         });
     </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home_button.css') }}">
+    <a href="/" class="home-button" title="Về trang chủ">
+        <i class="fas fa-home"></i>
+    </a>
 </body>
 </html>

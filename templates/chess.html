@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cờ Tướng - Chinese Chess</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chess.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home_button.css') }}">
+</head>
+<body>
+    <a href="/" class="home-button" title="Về trang chủ">
+        <i class="fas fa-home"></i>
+    </a>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">♟️ Cờ Tướng</div>
+            <a href="/games" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="game-info">
+            <div class="player-info">
+                <div class="player red-player" id="redPlayer">
+                    <div class="player-name">🔴 Đỏ (Đi trước)</div>
+                    <div class="player-status" id="redStatus">Đang chờ...</div>
+                </div>
+                <div class="game-status" id="gameStatus">Lượt của: <span id="currentPlayer">Đỏ</span></div>
+                <div class="player black-player" id="blackPlayer">
+                    <div class="player-name">⚫ Đen</div>
+                    <div class="player-status" id="blackStatus">Chờ lượt</div>
+                </div>
+            </div>
+            <div class="game-controls">
+                <button class="control-btn" onclick="resetGame()">
+                    <i class="fas fa-redo"></i> Chơi lại
+                </button>
+                <button class="control-btn" onclick="undoMove()">
+                    <i class="fas fa-undo"></i> Đi lại
+                </button>
+            </div>
+        </div>
+        
+        <div class="chess-board-container">
+            <div class="chess-board" id="chessBoard"></div>
+        </div>
+        
+        <div class="move-history">
+            <h3>Lịch sử nước đi</h3>
+            <div id="moveHistory"></div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/chess.js') }}"></script>
+</body>
+</html>

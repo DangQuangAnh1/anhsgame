@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pháo Hoa - Fireworks Show</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home_button.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(to bottom, 
+                #0a0e27 0%,
+                #1a1a2e 25%,
+                #16213e 50%,
+                #0f3460 75%,
+                #0a0e27 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.8), transparent),
+                radial-gradient(2px 2px at 60% 70%, rgba(255, 255, 255, 0.6), transparent),
+                radial-gradient(1px 1px at 50% 50%, rgba(255, 255, 255, 0.9), transparent),
+                radial-gradient(1px 1px at 80% 10%, rgba(255, 255, 255, 0.7), transparent),
+                radial-gradient(2px 2px at 90% 60%, rgba(255, 255, 255, 0.8), transparent),
+                radial-gradient(1px 1px at 33% 80%, rgba(255, 255, 255, 0.6), transparent),
+                radial-gradient(2px 2px at 10% 50%, rgba(255, 255, 255, 0.7), transparent),
+                radial-gradient(1px 1px at 70% 20%, rgba(255, 255, 255, 0.9), transparent),
+                radial-gradient(2px 2px at 40% 90%, rgba(255, 255, 255, 0.6), transparent),
+                radial-gradient(1px 1px at 15% 15%, rgba(255, 255, 255, 0.8), transparent);
+            background-size: 200% 200%;
+            background-position: 0% 0%;
+            animation: starMove 200s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes starMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+        
+        .moon {
+            position: fixed;
+            top: 80px;
+            right: 100px;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at 30% 30%, #fff9e6, #f0e68c);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 40px rgba(255, 255, 255, 0.3),
+                0 0 80px rgba(255, 255, 255, 0.2),
+                inset -20px -20px 0 rgba(0, 0, 0, 0.1);
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .moon::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            width: 30px;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+        }
+        
+        .moon::after {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 50px;
+            width: 20px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 50%;
+        }
+        
+        .clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+        
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            filter: blur(40px);
+            animation: cloudMove 60s linear infinite;
+        }
+        
+        .cloud:nth-child(1) {
+            width: 200px;
+            height: 60px;
+            top: 20%;
+            left: -200px;
+            animation-duration: 80s;
+        }
+        
+        .cloud:nth-child(2) {
+            width: 150px;
+            height: 50px;
+            top: 40%;
+            left: -150px;
+            animation-duration: 100s;
+            animation-delay: -20s;
+        }
+        
+        .cloud:nth-child(3) {
+            width: 180px;
+            height: 55px;
+            top: 60%;
+            left: -180px;
+            animation-duration: 90s;
+            animation-delay: -40s;
+        }
+        
+        @keyframes cloudMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 200px)); }
+        }
+
+        #fireworksCanvas {
+            display: block;
+            width: 100%;
+            height: 100vh;
+            cursor: crosshair;
+            position: relative;
+            z-index: 2;
+        }
+
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn.active {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #0a0e27;
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .back-link {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            padding: 12px 25px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: rgba(255, 215, 0, 0.5);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                top: 10px;
+                padding: 10px 15px;
+                gap: 10px;
+            }
+            
+            .btn {
+                padding: 10px 18px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <button class="btn active" id="autoBtn">Tự động</button>
+        <button class="btn" id="clickBtn">Click để bắn</button>
+        <button class="btn" id="clearBtn">Xóa</button>
+    </div>
+    
+    <div class="moon"></div>
+    
+    <div class="clouds">
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+    </div>
+    
+    <a href="/" class="back-link">
+        <span>←</span> Quay lại
+    </a>
+    <a href="/" class="home-button" title="Về trang chủ">
+        <i class="fas fa-home"></i>
+    </a>
+    
+    <canvas id="fireworksCanvas"></canvas>
+    
+    <script>
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas size
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Beautiful color palettes
+        const colorPalettes = [
+            ['#FF006E', '#8338EC', '#3A86FF', '#06FFA5', '#FFBE0B'],
+            ['#FF0054', '#FF5400', '#FFBD00', '#00FF88', '#00D4FF'],
+            ['#FF006E', '#8338EC', '#3A86FF', '#06FFA5', '#FFBE0B'],
+            ['#FF006E', '#8338EC', '#3A86FF', '#06FFA5', '#FFBE0B'],
+            ['#FF006E', '#8338EC', '#3A86FF', '#06FFA5', '#FFBE0B']
+        ];
+        
+        // Particle class with enhanced effects
+        class Particle {
+            constructor(x, y, color, velocity, size = 2) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = velocity;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.01;
+                this.gravity = 0.02;
+                this.friction = 0.98;
+                this.size = size;
+                this.trail = [];
+                this.maxTrail = 3;
+            }
+            
+            update() {
+                this.trail.push({ x: this.x, y: this.y, alpha: this.alpha });
+                if (this.trail.length > this.maxTrail) {
+                    this.trail.shift();
+                }
+                
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= this.decay;
+            }
+            
+            draw() {
+                // Draw trail
+                for (let i = 0; i < this.trail.length; i++) {
+                    const point = this.trail[i];
+                    const trailAlpha = point.alpha * (i / this.trail.length);
+                    ctx.save();
+                    ctx.globalAlpha = trailAlpha * 0.5;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, this.size * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                
+                // Draw main particle with glow
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                
+                // Outer glow
+                const gradient = ctx.createRadialGradient(
+                    this.x, this.y, 0,
+                    this.x, this.y, this.size * 3
+                );
+                gradient.addColorStop(0, this.color);
+                gradient.addColorStop(0.5, this.color + '80');
+                gradient.addColorStop(1, this.color + '00');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Core particle
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+        
+        // Enhanced Firework class
+        class Firework {
+            constructor(x, y, targetX, targetY, color) {
+                this.x = x;
+                this.y = y;
+                this.startX = x;
+                this.startY = y;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.color = color;
+                this.distance = Math.sqrt(
+                    Math.pow(targetX - x, 2) + Math.pow(targetY - y, 2)
+                );
+                this.traveled = 0;
+                this.speed = 10;
+                this.angle = Math.atan2(targetY - y, targetX - x);
+                this.trail = [];
+                this.maxTrail = 8;
+                this.hue = Math.random() * 360;
+            }
+            
+            update() {
+                this.traveled += this.speed;
+                const progress = this.traveled / this.distance;
+                
+                if (progress >= 1) {
+                    this.explode();
+                    return false;
+                }
+                
+                const oldX = this.x;
+                const oldY = this.y;
+                
+                this.x = this.x + Math.cos(this.angle) * this.speed;
+                this.y = this.y + Math.sin(this.angle) * this.speed;
+                
+                // Enhanced trail
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > this.maxTrail) {
+                    this.trail.shift();
+                }
+                
+                return true;
+            }
+            
+            draw() {
+                // Draw trail with gradient
+                if (this.trail.length > 1) {
+                    ctx.save();
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 4;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = this.color;
+                    
+                    for (let i = 0; i < this.trail.length - 1; i++) {
+                        const alpha = i / this.trail.length;
+                        ctx.globalAlpha = alpha;
+                        ctx.beginPath();
+                        ctx.moveTo(this.trail[i].x, this.trail[i].y);
+                        ctx.lineTo(this.trail[i + 1].x, this.trail[i + 1].y);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+                
+                // Draw firework with glow
+                ctx.save();
+                const gradient = ctx.createRadialGradient(
+                    this.x, this.y, 0,
+                    this.x, this.y, 8
+                );
+                gradient.addColorStop(0, this.color);
+                gradient.addColorStop(0.5, this.color + '80');
+                gradient.addColorStop(1, this.color + '00');
+                
+                ctx.fillStyle = gradient;
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            
+            explode() {
+                const particleCount = 120;
+                const explosionType = Math.random();
+                
+                // Multiple explosion patterns
+                if (explosionType < 0.3) {
+                    // Circular explosion
+                    for (let i = 0; i < particleCount; i++) {
+                        const angle = (Math.PI * 2 * i) / particleCount;
+                        const speed = Math.random() * 10 + 3;
+                        const color = this.getRandomColor();
+                        const size = Math.random() * 3 + 1.5;
+                        
+                        particles.push(new Particle(
+                            this.x,
+                            this.y,
+                            color,
+                            {
+                                x: Math.cos(angle) * speed,
+                                y: Math.sin(angle) * speed
+                            },
+                            size
+                        ));
+                    }
+                } else if (explosionType < 0.6) {
+                    // Star explosion
+                    const points = 8;
+                    for (let i = 0; i < particleCount; i++) {
+                        const angle = (Math.PI * 2 * i) / particleCount;
+                        const speed = Math.random() * 12 + 4;
+                        const color = this.getRandomColor();
+                        const size = Math.random() * 3 + 1.5;
+                        
+                        // Create star pattern
+                        const starAngle = angle + (Math.floor(i / (particleCount / points)) * Math.PI / points);
+                        
+                        particles.push(new Particle(
+                            this.x,
+                            this.y,
+                            color,
+                            {
+                                x: Math.cos(starAngle) * speed,
+                                y: Math.sin(starAngle) * speed
+                            },
+                            size
+                        ));
+                    }
+                } else {
+                    // Multi-ring explosion
+                    const rings = 3;
+                    for (let ring = 0; ring < rings; ring++) {
+                        const ringParticles = particleCount / rings;
+                        for (let i = 0; i < ringParticles; i++) {
+                            const angle = (Math.PI * 2 * i) / ringParticles;
+                            const speed = (ring + 1) * 4 + Math.random() * 3;
+                            const color = this.getRandomColor();
+                            const size = Math.random() * 3 + 1.5;
+                            
+                            particles.push(new Particle(
+                                this.x,
+                                this.y,
+                                color,
+                                {
+                                    x: Math.cos(angle) * speed,
+                                    y: Math.sin(angle) * speed
+                                },
+                                size
+                            ));
+                        }
+                    }
+                }
+                
+                // Add sparkles
+                for (let i = 0; i < 30; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 5 + 2;
+                    const color = this.getRandomColor();
+                    
+                    particles.push(new Particle(
+                        this.x,
+                        this.y,
+                        color,
+                        {
+                            x: Math.cos(angle) * speed,
+                            y: Math.sin(angle) * speed
+                        },
+                        1
+                    ));
+                }
+            }
+            
+            getRandomColor() {
+                const palette = colorPalettes[Math.floor(Math.random() * colorPalettes.length)];
+                return palette[Math.floor(Math.random() * palette.length)];
+            }
+        }
+        
+        let fireworks = [];
+        let particles = [];
+        let autoMode = true;
+        let lastAutoFire = 0;
+        
+        function getRandomColor() {
+            const palette = colorPalettes[Math.floor(Math.random() * colorPalettes.length)];
+            return palette[Math.floor(Math.random() * palette.length)];
+        }
+        
+        function createFirework(x, y) {
+            const startX = canvas.width / 2;
+            const startY = canvas.height;
+            const targetX = x || Math.random() * canvas.width;
+            const targetY = y || Math.random() * (canvas.height * 0.4) + 100;
+            
+            fireworks.push(new Firework(startX, startY, targetX, targetY, getRandomColor()));
+        }
+        
+        function animate() {
+            // Fade effect with sky gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, 'rgba(10, 14, 39, 0.1)');
+            gradient.addColorStop(0.5, 'rgba(22, 33, 62, 0.12)');
+            gradient.addColorStop(1, 'rgba(15, 52, 96, 0.15)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Auto mode
+            if (autoMode && Date.now() - lastAutoFire > 800) {
+                createFirework();
+                lastAutoFire = Date.now();
+            }
+            
+            // Update and draw fireworks
+            fireworks = fireworks.filter(firework => {
+                if (firework.update()) {
+                    firework.draw();
+                    return true;
+                }
+                return false;
+            });
+            
+            // Update and draw particles
+            particles = particles.filter(particle => {
+                particle.update();
+                particle.draw();
+                return particle.alpha > 0;
+            });
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Event listeners
+        canvas.addEventListener('click', (e) => {
+            if (!autoMode) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                createFirework(x, y);
+            }
+        });
+        
+        document.getElementById('autoBtn').addEventListener('click', () => {
+            autoMode = true;
+            document.getElementById('autoBtn').classList.add('active');
+            document.getElementById('clickBtn').classList.remove('active');
+        });
+        
+        document.getElementById('clickBtn').addEventListener('click', () => {
+            autoMode = false;
+            document.getElementById('clickBtn').classList.add('active');
+            document.getElementById('autoBtn').classList.remove('active');
+        });
+        
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            fireworks = [];
+            particles = [];
+            ctx.fillStyle = 'rgba(9, 10, 15, 1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        });
+        
+        // Start animation
+        animate();
+        
+        // Initial burst
+        setTimeout(() => {
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => createFirework(), i * 300);
+            }
+        }, 500);
+    </script>
+</body>
+</html>

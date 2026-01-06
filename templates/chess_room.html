@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo/Join Room - Cờ Tướng</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chess_room.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home_button.css') }}">
+</head>
+<body>
+    <a href="/" class="home-button" title="Về trang chủ">
+        <i class="fas fa-home"></i>
+    </a>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">♟️ Cờ Tướng Online</div>
+            <a href="/games" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="room-options">
+            <div class="option-card" id="createCard">
+                <div class="card-icon">➕</div>
+                <h2>Tạo Room</h2>
+                <p>Tạo room mới và chờ người chơi khác tham gia</p>
+                <div class="input-group">
+                    <label for="createName">Tên của bạn:</label>
+                    <input type="text" id="createName" placeholder="Nhập tên..." maxlength="20">
+                </div>
+                <button class="action-btn" onclick="createRoom()">
+                    <i class="fas fa-plus"></i> Tạo Room
+                </button>
+            </div>
+            
+            <div class="option-card" id="joinCard">
+                <div class="card-icon">🔗</div>
+                <h2>Tham Gia Room</h2>
+                <p>Nhập mã room để tham gia game</p>
+                <div class="input-group">
+                    <label for="joinRoomId">Mã Room:</label>
+                    <input type="text" id="joinRoomId" placeholder="Nhập mã room..." maxlength="8" style="text-transform: uppercase;">
+                </div>
+                <div class="input-group">
+                    <label for="joinName">Tên của bạn:</label>
+                    <input type="text" id="joinName" placeholder="Nhập tên..." maxlength="20">
+                </div>
+                <button class="action-btn" onclick="joinRoom()">
+                    <i class="fas fa-sign-in-alt"></i> Tham Gia
+                </button>
+            </div>
+        </div>
+        
+        <div id="roomInfo" class="room-info" style="display: none;">
+            <h3>Thông tin Room</h3>
+            <div class="info-item">
+                <strong>Mã Room:</strong> <span id="roomIdDisplay"></span>
+            </div>
+            <div class="info-item">
+                <strong>Trạng thái:</strong> <span id="roomStatus"></span>
+            </div>
+            <div class="info-item">
+                <strong>Người chơi:</strong> <span id="roomPlayers"></span>
+            </div>
+            <div class="qr-section">
+                <p>Chia sẻ mã room này cho người chơi khác:</p>
+                <div class="room-code" id="roomCodeDisplay"></div>
+                <button class="copy-btn" onclick="copyRoomCode()">
+                    <i class="fas fa-copy"></i> Copy mã
+                </button>
+            </div>
+        </div>
+        
+        <div id="message" class="message"></div>
+    </div>
+    
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/chess_room.js') }}"></script>
+</body>
+</html>
