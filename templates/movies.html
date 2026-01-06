@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xem Phim - MovieStream</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movies.css') }}">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-film"></i>
+                MovieStream
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-bar" id="searchInput" placeholder="Tìm kiếm phim...">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+            <div class="nav-links">
+                <a href="/movies" class="nav-link active" id="navHome">
+                    <i class="fas fa-home"></i> Trang chủ
+                </a>
+                <a href="/movies?tab=favorites" class="nav-link" id="navFavorites">
+                    <i class="fas fa-heart"></i> Yêu thích
+                </a>
+                <a href="/movies?tab=history" class="nav-link" id="navHistory">
+                    <i class="fas fa-history"></i> Lịch sử
+                </a>
+                <a href="/" class="nav-link">
+                    <i class="fas fa-gamepad"></i> Game
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="hero-section" id="heroSection">
+        <div class="hero-slide active">🎬</div>
+        <div class="hero-content">
+            <h1 class="hero-title" id="heroTitle">Khám phá thế giới điện ảnh</h1>
+            <p class="hero-description" id="heroDescription">Xem phim chất lượng cao với trải nghiệm tuyệt vời</p>
+            <div class="hero-actions">
+                <a href="#movies" class="btn btn-primary">
+                    <i class="fas fa-play"></i> Xem ngay
+                </a>
+                <button class="btn btn-secondary">
+                    <i class="fas fa-info-circle"></i> Tìm hiểu thêm
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container" id="movies">
+        <h2 class="section-title">
+            <i class="fas fa-fire"></i>
+            Phim nổi bật
+        </h2>
+        
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterMovies('all')">
+                <i class="fas fa-th"></i> Tất cả
+            </button>
+            <button class="filter-btn" onclick="filterMovies('Hành động')">
+                <i class="fas fa-fist-raised"></i> Hành động
+            </button>
+            <button class="filter-btn" onclick="filterMovies('Khoa học viễn tưởng')">
+                <i class="fas fa-rocket"></i> Khoa học viễn tưởng
+            </button>
+            <button class="filter-btn" onclick="filterMovies('Kịch tính')">
+                <i class="fas fa-theater-masks"></i> Kịch tính
+            </button>
+            <button class="filter-btn" onclick="filterMovies('Tội phạm')">
+                <i class="fas fa-user-secret"></i> Tội phạm
+            </button>
+            <button class="filter-btn" onclick="filterMovies('Thriller')">
+                <i class="fas fa-exclamation-triangle"></i> Thriller
+            </button>
+        </div>
+        
+        <div id="moviesGrid" class="movies-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 20px;">Đang tải phim...</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/movies.js') }}"></script>
+</body>
+</html>

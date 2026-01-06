@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xóa dữ liệu game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .info-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗑️ Xóa dữ liệu game</h1>
+        
+        <div class="info">
+            <h3>Thông tin dữ liệu hiện tại:</h3>
+            <div class="info-item" id="dataInfo">
+                <strong>Trạng thái:</strong> <span id="status">Đang kiểm tra...</span>
+            </div>
+        </div>
+        
+        <button class="btn" onclick="clearData()">🗑️ Xóa tất cả dữ liệu</button>
+        <button class="btn btn-success" onclick="window.location.href='/game'">← Quay lại game</button>
+        
+        <div id="result" class="result"></div>
+    </div>
+    
+    <script>
+        // Kiểm tra dữ liệu
+        function checkData() {
+            const petData = localStorage.getItem('pet');
+            if (petData) {
+                try {
+                    const pet = JSON.parse(petData);
+                    document.getElementById('status').innerHTML = `
+                        <strong>Có dữ liệu:</strong><br>
+                        Tên thú cưng: ${pet.name || 'N/A'}<br>
+                        Cấp: ${pet.level || 1}<br>
+                        Vàng: ${pet.gold || 0}💰
+                    `;
+                } catch (e) {
+                    document.getElementById('status').textContent = 'Có dữ liệu nhưng không hợp lệ';
+                }
+            } else {
+                document.getElementById('status').textContent = 'Không có dữ liệu';
+            }
+        }
+        
+        // Xóa dữ liệu
+        function clearData() {
+            if (confirm('⚠️ Bạn có chắc chắn muốn xóa TẤT CẢ dữ liệu game?\n\nDữ liệu sẽ bị mất vĩnh viễn và không thể khôi phục!')) {
+                try {
+                    localStorage.removeItem('pet');
+                    const result = document.getElementById('result');
+                    result.className = 'result success';
+                    result.textContent = '✅ Đã xóa thành công tất cả dữ liệu!';
+                    checkData();
+                    
+                    setTimeout(() => {
+                        window.location.href = '/game';
+                    }, 2000);
+                } catch (e) {
+                    const result = document.getElementById('result');
+                    result.className = 'result error';
+                    result.textContent = '❌ Lỗi khi xóa dữ liệu: ' + e.message;
+                }
+            }
+        }
+        
+        // Kiểm tra khi load trang
+        checkData();
+    </script>
+</body>
+</html>

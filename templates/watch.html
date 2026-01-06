@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xem phim - MovieStream</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/watch.css') }}">
+</head>
+<body>
+    <div class="player-wrapper" id="playerWrapper">
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner"></div>
+        </div>
+        
+        <div class="header-minimal" id="headerMinimal">
+            <div class="movie-title-minimal" id="movieTitleMinimal">Đang tải...</div>
+            <a href="/movies" class="back-btn-minimal">
+                <i class="fas fa-times"></i> Đóng
+            </a>
+        </div>
+        
+        <video id="videoPlayer" controls>
+            <source src="" type="video/mp4">
+            Trình duyệt của bạn không hỗ trợ video.
+        </video>
+        
+        <div class="play-pause-overlay" id="playPauseOverlay">
+            <i class="fas fa-pause"></i>
+        </div>
+        
+        <div class="controls-overlay" id="controlsOverlay">
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                    <div class="progress-filled" id="progressFilled"></div>
+                </div>
+            </div>
+            <div class="controls-main">
+                <button class="control-btn" id="playPauseBtn">
+                    <i class="fas fa-pause"></i>
+                </button>
+                <div class="time-display">
+                    <span id="currentTime">0:00</span> / <span id="duration">0:00</span>
+                </div>
+                <div class="volume-control">
+                    <button class="control-btn" id="muteBtn">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div class="volume-slider" id="volumeSlider">
+                        <div class="volume-filled" id="volumeFilled" style="width: 100%"></div>
+                    </div>
+                </div>
+                <button class="control-btn" id="qualityBtn">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button class="control-btn fullscreen-btn" id="fullscreenBtn">
+                    <i class="fas fa-expand"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="quality-menu" id="qualityMenu">
+            <button class="quality-option active" onclick="changeQuality('auto')">Tự động</button>
+            <button class="quality-option" onclick="changeQuality('1080p')">1080p</button>
+            <button class="quality-option" onclick="changeQuality('720p')">720p</button>
+            <button class="quality-option" onclick="changeQuality('480p')">480p</button>
+        </div>
+    </div>
+    
+    <script>
+        const MOVIE_ID = {{ movie_id }};
+    </script>
+    <script src="{{ url_for('static', filename='js/watch.js') }}"></script>
+</body>
+</html>
