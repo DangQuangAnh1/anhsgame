@@ -12,7 +12,24 @@ pip install -r requirements.txt
 
 ## Chạy ứng dụng
 
-### Cách 1: Sử dụng script (Khuyến nghị)
+### Cách 1: Sử dụng Gunicorn (Khuyến nghị cho Production)
+
+**Khởi động website với Gunicorn:**
+```bash
+./start_gunicorn.sh
+```
+
+**Dừng website:**
+```bash
+./stop_gunicorn.sh
+```
+
+**Tùy chỉnh số workers:**
+```bash
+WORKERS=5 PORT=8000 ./start_gunicorn.sh
+```
+
+### Cách 2: Sử dụng Flask development server
 
 **Khởi động website:**
 ```bash
@@ -24,7 +41,7 @@ pip install -r requirements.txt
 ./stop.sh
 ```
 
-### Cách 2: Chạy trực tiếp
+### Cách 3: Chạy trực tiếp
 
 Khởi động server web Flask:
 
@@ -42,14 +59,22 @@ Nhấn `Ctrl+C` để dừng server.
 
 ```
 ML/
-├── app.py              # Ứng dụng web Flask
-├── start.sh            # Script khởi động website
-├── stop.sh             # Script dừng website
-├── requirements.txt     # Các thư viện cần thiết
-├── README.md           # Tài liệu hướng dẫn
-└── templates/          # Thư mục chứa HTML templates
-    ├── index.html      # Trang chủ
-    └── game.html       # Game nuôi thú
+├── app.py                  # Ứng dụng web Flask
+├── start.sh                # Script khởi động (Flask dev server)
+├── stop.sh                 # Script dừng (Flask dev server)
+├── start_gunicorn.sh       # Script khởi động với Gunicorn (Production)
+├── stop_gunicorn.sh        # Script dừng Gunicorn
+├── requirements.txt        # Các thư viện cần thiết
+├── README.md              # Tài liệu hướng dẫn
+├── static/                # Static files (CSS, JS)
+│   ├── css/
+│   └── js/
+└── templates/             # Thư mục chứa HTML templates
+    ├── index.html         # Trang chủ
+    ├── game.html          # Game nuôi thú
+    ├── movies.html        # Trang danh sách phim
+    ├── movie_detail.html  # Trang chi tiết phim
+    └── watch.html         # Trang xem phim
 ```
 
 ## Tính năng game

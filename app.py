@@ -194,9 +194,20 @@ if __name__ == '__main__':
     # Debug mode chỉ bật trong development
     debug = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
     
+    # Lấy IP local để hiển thị
+    import socket
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        local_ip = s.getsockname()[0]
+        s.close()
+    except:
+        local_ip = "localhost"
+    
     print("=" * 50)
     print("Đang khởi động ứng dụng web...")
-    print(f"Truy cập tại: http://127.0.0.1:{port}")
+    print(f"Truy cập local: http://127.0.0.1:{port}")
+    print(f"Truy cập từ máy khác: http://{local_ip}:{port}")
     print(f"Debug mode: {debug}")
     print("Nhấn Ctrl+C để dừng server")
     print("=" * 50)
